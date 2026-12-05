@@ -903,16 +903,26 @@ fn send_hid_input_report(input_tid: &mut u64, report: &DmaPage, packet_len: usiz
     packet[4] = buttons;
     packet[6..8].copy_from_slice(&x.to_le_bytes());
     packet[8..10].copy_from_slice(&y.to_le_bytes());
-    let mut reply = [];
-    if platform::ipc::call_object_handles(
-        *input_tid as u32,
-        &packet,
-        &mut reply,
-        &mut platform::ipc::IpcObjectHandles::default(),
-    )
-    .is_err()
-    {
+    let endpoint = *input_tid as u32;
+    let send = |packet: &[u8]| {
+        platform::ipc::call_object_handles(
+            endpoint,
+            packet,
+            &mut [],
+            &mut platform::ipc::IpcObjectHandles::default(),
+        )
+        .is_ok()
+    };
+    if !send(&packet) {
         *input_tid = 0;
+        return;
+    }
+    if packet_len >= 6 {
+        // The HID wheel is positive upward. The raw input endpoint takes downward ticks.
+        let ticks_down = -i16::from(report.read_u8(5) as i8);
+        if ticks_down != 0 && !send(&platform::input::raw_pointer_wheel(ticks_down)) {
+            *input_tid = 0;
+        }
     }
 }
 
