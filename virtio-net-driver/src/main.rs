@@ -6,8 +6,10 @@ extern crate alloc;
 use core::arch::global_asm;
 
 mod device;
+#[path = "../../virtio-common/dma.rs"]
 mod dma;
 mod failure;
+#[path = "../../virtio-common/pci.rs"]
 mod pci;
 mod service;
 

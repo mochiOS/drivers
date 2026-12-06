@@ -6,7 +6,6 @@ use plugkit::virtio::{
 };
 
 pub(crate) const VIRTIO_VENDOR_ID: u16 = 0x1af4;
-pub(crate) const VIRTIO_NET_DEVICE_ID: u16 = 0x1041;
 const MMIO_VIRTUAL_BASE: u64 = 0x0000_6200_0000_0000;
 const MMIO_BAR_SPACING: u64 = 0x0200_0000;
 const MAX_MAPPED_BAR_SIZE: u64 = 0x0100_0000;
@@ -43,7 +42,10 @@ pub(crate) struct MappedBars {
 }
 impl MappedBars {
     fn map(bars: &[PciBar], caps: VirtioPciCapabilities) -> VirtioResult<Self> {
-        let mut mappings = [None; 6];
+        let mut mapped_bars = Self {
+            mappings: [None; 6],
+        };
+        let mappings = &mut mapped_bars.mappings;
         for region in required(caps).into_iter().flatten() {
             let i = usize::from(region.bar);
             if i >= mappings.len() {
@@ -78,7 +80,7 @@ impl MappedBars {
                 register_size: bar.size,
             })
         }
-        Ok(Self { mappings })
+        Ok(mapped_bars)
     }
     fn pointer(&self, bar: u8, offset: u32, size: u64) -> VirtioResult<*mut u8> {
         let m = self
@@ -135,9 +137,11 @@ impl Drop for MappedBars {
         }
     }
 }
-pub(crate) fn connect() -> VirtioResult<Option<(VirtioPciCapabilities, MappedBars, PciAddress)>> {
+pub(crate) fn connect(
+    device_id: u16,
+) -> VirtioResult<Option<(VirtioPciCapabilities, MappedBars, PciAddress)>> {
     let mut ports = PciPorts(platform::pci::Config::default());
-    let Some(dev) = find_pci_device(&mut ports, VIRTIO_VENDOR_ID, VIRTIO_NET_DEVICE_ID)? else {
+    let Some(dev) = find_pci_device(&mut ports, VIRTIO_VENDOR_ID, device_id)? else {
         return Ok(None);
     };
     let address = dev.address;
@@ -148,6 +152,17 @@ pub(crate) fn connect() -> VirtioResult<Option<(VirtioPciCapabilities, MappedBar
     dev.enable_memory_and_bus_master(&mut ports)?;
     Ok(Some((caps, mapped, address)))
 }
+/// Stop device access to queue memory before releasing DMA allocations.
+pub(crate) fn disable_bus_master(address: PciAddress) -> VirtioResult<()> {
+    let mut ports = PciPorts(platform::pci::Config::default());
+    let command = ports.read_u32(address, 4)? as u16;
+    ports.write_u32(address, 4, u32::from(command & !4))?;
+    if ports.read_u32(address, 4)? as u16 & 4 != 0 {
+        return Err(VirtioError::AccessFailed);
+    }
+    Ok(())
+}
+
 fn required(c: VirtioPciCapabilities) -> [Option<CapabilityRegion>; 4] {
     [Some(c.common), Some(c.notify), Some(c.isr), c.device]
 }

@@ -1,0 +1,15 @@
+[package]
+provenance = "built-in"
+id = "org.mochios.input.virtio-touch"
+name = "Virtio Multitouch Driver"
+version = "0.1.0"
+vendor = "mochiOS"
+
+[[binary]]
+path = "/system/bin/drivers/input/virtio-touch.driver/entry.elf"
+kind = "driver"
+driver_class = "input"
+api_version = 1
+match_bus = "pci"
+match_class = "virtio-touch"
+requires = ["dma.allocate", "device.input", "ipc.client", "process.inspect"]

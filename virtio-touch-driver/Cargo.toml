@@ -1,0 +1,20 @@
+[package]
+name = "virtio-touch-driver"
+version = "0.1.0"
+edition = "2024"
+build = "build.rs"
+
+[dependencies]
+mochi-user-platform = { git = "https://github.com/mochiOS/syscalls", package = "mochi-user-platform", default-features = false }
+mochi-user-syscall = { git = "https://github.com/mochiOS/syscalls", package = "mochi-user-syscall" }
+plugkit = { git = "https://github.com/mochiOS/mnu", package = "plugkit" }
+
+[[bin]]
+name = "virtio-touch-driver"
+path = "src/main.rs"
+test = false
+bench = false
+harness = false
+
+[target.'cfg(any(target_os = "none", target_os = "mochios"))'.dependencies]
+mochi-user-platform = { git = "https://github.com/mochiOS/syscalls", package = "mochi-user-platform", features = ["runtime"] }

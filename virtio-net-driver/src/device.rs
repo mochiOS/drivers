@@ -13,6 +13,7 @@ use virtio_net_driver::{
 };
 
 const VIRTIO_NET_F_STATUS: u64 = virtio_net_driver::VIRTIO_NET_F_STATUS;
+const VIRTIO_NET_DEVICE_ID: u16 = 0x1041;
 const RX_QUEUE: u16 = 0;
 const TX_QUEUE: u16 = 1;
 const MAX_QUEUE_SIZE: u16 = 64;
@@ -71,7 +72,7 @@ pub(crate) struct NetDevice {
 
 impl NetDevice {
     pub(crate) fn initialize() -> Result<Self, NetError> {
-        let (caps, bars, address) = pci::connect()?.ok_or(NetError::Unavailable)?;
+        let (caps, bars, address) = pci::connect(VIRTIO_NET_DEVICE_ID)?.ok_or(NetError::Unavailable)?;
         let device_cfg = caps.device.ok_or(NetError::InvalidConfig)?;
         let mut device = VirtioDevice::new(VirtioPciTransport::new(caps, bars));
         device.begin_initialization()?;
@@ -147,7 +148,7 @@ impl NetDevice {
             DeviceClass::Network,
         );
         spec.vendor_id = Some(u32::from(pci::VIRTIO_VENDOR_ID));
-        spec.device_id = Some(u32::from(pci::VIRTIO_NET_DEVICE_ID));
+        spec.device_id = Some(u32::from(VIRTIO_NET_DEVICE_ID));
         spec.properties.insert(
             "network.mac".into(),
             DeviceProperty::Bytes(DeviceBytes::new(mac.to_vec())),
