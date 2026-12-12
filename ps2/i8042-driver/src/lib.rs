@@ -332,7 +332,13 @@ pub fn run(sp: *const usize) -> ! {
         };
 
         if (status & STATUS_OUTPUT_FULL) == 0 {
-            platform::thread::yield_now();
+            // Yield alone leaves us runnable and continually traps on both
+            // status ports. Wait one timer tick only when the FIFO is empty.
+            // Pending bytes (including the rest of a mouse packet) drain
+            // without a sleep between reads.
+            if platform::thread::sleep_milliseconds(1).is_err() {
+                platform::thread::yield_now();
+            }
             continue;
         }
 

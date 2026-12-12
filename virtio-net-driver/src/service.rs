@@ -35,6 +35,7 @@ pub(crate) fn run() -> ! {
     }
     let mut request = [0u8; REQUEST_BUFFER_LEN];
     let mut reply = [0u8; REPLY_BUFFER_LEN];
+    let mut busy_polls = 0u8;
     loop {
         if failure.is_none() {
             if let Some(device) = device.as_mut() {
@@ -51,6 +52,9 @@ pub(crate) fn run() -> ! {
         }
         match platform::ipc::try_wait(&mut request) {
             Ok(message) => {
+                // Allow back-to-back requests and completions to drain
+                // without imposing a timer tick on each message.
+                busy_polls = 8;
                 let len = (message & 0xffff_ffff) as usize;
                 let sender = message >> 32;
                 let Some(bytes) = request.get(..len) else {
@@ -72,7 +76,12 @@ pub(crate) fn run() -> ! {
             Err(error)
                 if error.native_error() == Some(mochi_user_syscall::NativeError::NotReady) =>
             {
-                platform::thread::yield_now()
+                if busy_polls != 0 {
+                    busy_polls -= 1;
+                    platform::thread::yield_now();
+                } else if platform::thread::sleep_milliseconds(1).is_err() {
+                    platform::thread::yield_now();
+                }
             }
             Err(_) => platform::thread::yield_now(),
         }
