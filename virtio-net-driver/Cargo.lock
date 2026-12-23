@@ -222,6 +222,10 @@ name = "ext4plus"
 version = "0.1.0-rc.2"
 
 [[patch.unused]]
+name = "mochios-fonts"
+version = "0.1.0"
+
+[[patch.unused]]
 name = "libc"
 version = "0.2.190"
 
@@ -234,16 +238,16 @@ name = "viewkit"
 version = "2.0.0"
 
 [[patch.unused]]
-name = "viewkit"
-version = "2.0.0"
-
-[[patch.unused]]
 name = "mboot-protocol"
 version = "0.1.0"
 
 [[patch.unused]]
-name = "mochios-fonts"
+name = "bootui"
 version = "0.1.0"
+
+[[patch.unused]]
+name = "viewkit"
+version = "2.0.0"
 
 [[patch.unused]]
 name = "mochios-appcore"
@@ -271,10 +275,6 @@ version = "0.1.0"
 
 [[patch.unused]]
 name = "mochios-system-image"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mnu"
 version = "0.1.0"
 
 [[patch.unused]]
@@ -370,5 +370,5 @@ name = "mochios-virtio-gpu-protocol"
 version = "0.1.0"
 
 [[patch.unused]]
-name = "bootui"
+name = "mnu"
 version = "0.1.0"
