@@ -5,8 +5,7 @@ edition = "2024"
 build = "build.rs"
 
 [dependencies]
-mochi-user-platform = { git = "https://github.com/mochiOS/syscalls", package = "mochi-user-platform" }
-mochi-user-runtime = { git = "https://github.com/mochiOS/syscalls", package = "mochi-user-runtime" }
+mochi-user-platform = { git = "https://github.com/mochiOS/syscalls", package = "mochi-user-platform", default-features = false }
 mochi-user-syscall = { git = "https://github.com/mochiOS/syscalls", package = "mochi-user-syscall" }
 plugkit = { git = "https://github.com/mochiOS/mnu", package = "plugkit" }
 
@@ -18,3 +17,7 @@ path = "src/main.rs"
 test = false
 bench = false
 harness = false
+
+[target.'cfg(any(target_os = "none", target_os = "mochios"))'.dependencies]
+mochi-user-platform = { git = "https://github.com/mochiOS/syscalls", package = "mochi-user-platform", features = ["runtime"] }
+mochi-user-runtime = { git = "https://github.com/mochiOS/syscalls", package = "mochi-user-runtime" }
