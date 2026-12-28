@@ -1,0 +1,18 @@
+[package]
+provenance = "built-in"
+id = "org.mochios.storage.block"
+name = "Domain Block Driver"
+version = "0.1.0"
+vendor = "mochiOS"
+
+[[binary]]
+path = "/system/bin/drivers/storage/block.driver/entry.elf"
+kind = "driver"
+driver_class = "block"
+api_version = 2
+match_bus = "domain"
+match_class = "block"
+match_protocol = "org.mochios.block"
+match_protocol_major = 1
+provides = ["storage.block.v1"]
+requires = ["ipc.client", "ipc.server"]

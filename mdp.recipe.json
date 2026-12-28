@@ -6,6 +6,7 @@
     "toolchain=`sed -n 's/^KERNEL_RUST_TOOLCHAIN=//p' $(ROOT)/.config | tr -d '\"' | tail -n1`; if grep -qx 'DRIVER_I8042=y' $(ROOT)/.config; then cargo \"+$toolchain\" build -Z build-std=core,alloc,compiler_builtins -Z json-target-spec --release --target $(ROOT)/services/core/x86_64-unknown-mochios.json --target-dir $(OUT)/cache/services/target --config \"patch.\\\"https://github.com/mochiOS/mnu\\\".mnu-abi.path='$(ROOT)/core/crates/abi'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-platform.path='$(ROOT)/user/crates/platform'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-runtime.path='$(ROOT)/user/crates/runtime'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-syscall.path='$(ROOT)/user/crates/syscall'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochios-capability-protocol.path='$(ROOT)/user/crates/capability-protocol'\" --manifest-path $(PROJECT)/ps2/i8042-driver/Cargo.toml -p i8042-driver --bin i8042-entry; fi",
     "toolchain=`sed -n 's/^KERNEL_RUST_TOOLCHAIN=//p' $(ROOT)/.config | tr -d '\"' | tail -n1`; if grep -qx 'DRIVER_VIRTIO_NET=y' $(ROOT)/.config; then cargo \"+$toolchain\" build -Z build-std=core,alloc,compiler_builtins -Z json-target-spec --release --target $(ROOT)/services/core/x86_64-unknown-mochios.json --target-dir $(OUT)/cache/services/target --config \"patch.\\\"https://github.com/mochiOS/mnu\\\".mnu-abi.path='$(ROOT)/core/crates/abi'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-platform.path='$(ROOT)/user/crates/platform'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-runtime.path='$(ROOT)/user/crates/runtime'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-syscall.path='$(ROOT)/user/crates/syscall'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochios-capability-protocol.path='$(ROOT)/user/crates/capability-protocol'\" --manifest-path $(PROJECT)/virtio-net-driver/Cargo.toml -p virtio-net-driver --bin virtio-net-driver; fi",
     "toolchain=`sed -n 's/^KERNEL_RUST_TOOLCHAIN=//p' $(ROOT)/.config | tr -d '\"' | tail -n1`; if grep -qx 'DRIVER_VIRTIO_TOUCH=y' $(ROOT)/.config; then cargo \"+$toolchain\" build -Z build-std=core,alloc,compiler_builtins -Z json-target-spec --release --target $(ROOT)/services/core/x86_64-unknown-mochios.json --target-dir $(OUT)/cache/services/target --config \"patch.\\\"https://github.com/mochiOS/mnu\\\".mnu-abi.path='$(ROOT)/core/crates/abi'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-platform.path='$(ROOT)/user/crates/platform'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-runtime.path='$(ROOT)/user/crates/runtime'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-syscall.path='$(ROOT)/user/crates/syscall'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochios-capability-protocol.path='$(ROOT)/user/crates/capability-protocol'\" --manifest-path $(PROJECT)/virtio-touch-driver/Cargo.toml -p virtio-touch-driver --bin virtio-touch-driver; fi",
+    "toolchain=`sed -n 's/^KERNEL_RUST_TOOLCHAIN=//p' $(ROOT)/.config | tr -d '\"' | tail -n1`; cargo \"+$toolchain\" build -Z build-std=core,alloc,compiler_builtins -Z json-target-spec --release --target $(ROOT)/services/core/x86_64-unknown-mochios.json --target-dir $(OUT)/cache/services/target --config \"patch.\\\"https://github.com/mochiOS/mnu\\\".mnu-abi.path='$(ROOT)/core/crates/abi'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-platform.path='$(ROOT)/user/crates/platform'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-runtime.path='$(ROOT)/user/crates/runtime'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochi-user-syscall.path='$(ROOT)/user/crates/syscall'\" --config \"patch.\\\"https://github.com/mochiOS/syscalls\\\".mochios-capability-protocol.path='$(ROOT)/user/crates/capability-protocol'\" --manifest-path $(PROJECT)/block-driver/Cargo.toml -p block-driver --bin block-driver",
     "touch $(MMAKE_OUT)/components/drivers.stamp"
   ],
   "package": {
@@ -83,6 +84,17 @@
       "when": {
         "DRIVER_VIRTIO_TOUCH": "y"
       }
+    },
+    {
+      "source": "$(ROOT)/out/cache/services/target/x86_64-unknown-mochios/release/block-driver",
+      "area": "system",
+      "destination": "bin/drivers/storage/block.driver/entry.elf",
+      "mode": 493
+    },
+    {
+      "source": "block-driver/manifest.toml",
+      "area": "manifests",
+      "destination": "drivers/storage/block.driver.toml"
     }
   ],
   "metadata": {
@@ -114,6 +126,10 @@
         "when": {
           "DRIVER_VIRTIO_TOUCH": "y"
         }
+      },
+      {
+        "manifest": "drivers/storage/block.driver.toml",
+        "directory": "drivers/storage/block.driver"
       }
     ]
   }

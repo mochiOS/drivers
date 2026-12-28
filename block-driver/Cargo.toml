@@ -1,0 +1,19 @@
+[package]
+name = "block-driver"
+version = "0.1.0"
+edition = "2024"
+build = "build.rs"
+
+[dependencies]
+mochi-user-platform = { path = "../../user/crates/platform", default-features = false }
+plugkit = { path = "../../core/crates/PlugKit/plugkit" }
+
+[[bin]]
+name = "block-driver"
+path = "src/main.rs"
+test = false
+bench = false
+harness = false
+
+[target.'cfg(any(target_os = "none", target_os = "mochios"))'.dependencies]
+mochi-user-platform = { path = "../../user/crates/platform", features = ["runtime"] }
